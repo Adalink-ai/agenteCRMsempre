@@ -1,0 +1,180 @@
+services:
+  - type: web
+    name: agentecrm-webhook
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: LOG_LEVEL
+        value: INFO
+      - key: WEBHOOK_VERIFY_TOKEN
+        sync: false
+      - key: WEBHOOK_RAW_LOG_PATH
+        value: logs/webhook_events.ndjson
+      - key: NOCO_TABLE_ID
+        sync: false
+      - key: URL_NOCO
+        sync: false
+      - key: TOKEN_NOCO
+        sync: false
+      - key: INSTANCE_ID
+        sync: false
+      - key: TOKEN_ZAPSTER
+        sync: false
+      - key: ZAPSTER_SEND_URL
+        sync: false
+      - key: ZAPSTER_USER_AGENT
+        value: curl/8.7.1
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_AGENT_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_TRANSCRIBE_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_TRANSCRIBE_PROMPT
+        value: "Transcreva este audio em portugues do Brasil, mantendo o texto limpo e sem comentarios extras."
+      - key: ROUTER_USE_AI
+        value: "true"
+      - key: GEMINI_ROUTER_MODEL
+        value: gemini-2.5-flash
+      - key: AGENT_ROUTER_SYSTEM_PROMPT
+        sync: false
+      - key: CRM_ALLOWED_ROLES
+        value: sales
+      - key: N8N_MEDICAO_WEBHOOK_URL
+        sync: false
+      - key: N8N_MEDICAO_TIMEOUT_SECONDS
+        value: "20"
+      - key: REDIS_URL
+        sync: false
+      - key: REDIS_KEY_PREFIX
+        value: agentecrm
+      - key: REDIS_CONNECT_TIMEOUT_SECONDS
+        value: "3"
+      - key: REDIS_READ_TIMEOUT_SECONDS
+        value: "3"
+      - key: BUFFER_TEXT_WINDOW_SECONDS
+        value: "8"
+      - key: BUFFER_AUDIO_WINDOW_SECONDS
+        value: "20"
+      - key: BUFFER_RETURN_MERGED_TEXT
+        value: "false"
+      - key: BUFFER_WORKER_POLL_SECONDS
+        value: "1"
+      - key: BUFFER_LOCK_TTL_SECONDS
+        value: "30"
+
+  - type: worker
+    name: agentecrm-buffer-worker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.buffer_worker
+    envVars:
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: LOG_LEVEL
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: REDIS_URL
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: REDIS_KEY_PREFIX
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: REDIS_CONNECT_TIMEOUT_SECONDS
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: REDIS_READ_TIMEOUT_SECONDS
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: BUFFER_TEXT_WINDOW_SECONDS
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: BUFFER_AUDIO_WINDOW_SECONDS
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: BUFFER_RETURN_MERGED_TEXT
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: BUFFER_WORKER_POLL_SECONDS
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: BUFFER_LOCK_TTL_SECONDS
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: URL_NOCO
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: TOKEN_NOCO
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: NOCO_TABLE_ID
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: INSTANCE_ID
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: TOKEN_ZAPSTER
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: ZAPSTER_SEND_URL
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: ZAPSTER_USER_AGENT
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: GEMINI_API_KEY
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: GEMINI_AGENT_MODEL
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: GEMINI_TRANSCRIBE_MODEL
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: GEMINI_TRANSCRIBE_PROMPT
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: ROUTER_USE_AI
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: GEMINI_ROUTER_MODEL
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: AGENT_ROUTER_SYSTEM_PROMPT
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: CRM_ALLOWED_ROLES
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: N8N_MEDICAO_WEBHOOK_URL
+      - fromService:
+          name: agentecrm-webhook
+          type: web
+          envVarKey: N8N_MEDICAO_TIMEOUT_SECONDS
