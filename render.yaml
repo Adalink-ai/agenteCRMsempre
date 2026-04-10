@@ -70,111 +70,138 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: python -m app.buffer_worker
     envVars:
-      - fromService:
+      - key: LOG_LEVEL
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: LOG_LEVEL
-      - fromService:
+      - key: REDIS_URL
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: REDIS_URL
-      - fromService:
+      - key: REDIS_KEY_PREFIX
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: REDIS_KEY_PREFIX
-      - fromService:
+      - key: REDIS_CONNECT_TIMEOUT_SECONDS
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: REDIS_CONNECT_TIMEOUT_SECONDS
-      - fromService:
+      - key: REDIS_READ_TIMEOUT_SECONDS
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: REDIS_READ_TIMEOUT_SECONDS
-      - fromService:
+      - key: BUFFER_TEXT_WINDOW_SECONDS
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: BUFFER_TEXT_WINDOW_SECONDS
-      - fromService:
+      - key: BUFFER_AUDIO_WINDOW_SECONDS
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: BUFFER_AUDIO_WINDOW_SECONDS
-      - fromService:
+      - key: BUFFER_RETURN_MERGED_TEXT
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: BUFFER_RETURN_MERGED_TEXT
-      - fromService:
+      - key: BUFFER_WORKER_POLL_SECONDS
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: BUFFER_WORKER_POLL_SECONDS
-      - fromService:
+      - key: BUFFER_LOCK_TTL_SECONDS
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: BUFFER_LOCK_TTL_SECONDS
-      - fromService:
+      - key: URL_NOCO
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: URL_NOCO
-      - fromService:
+      - key: TOKEN_NOCO
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: TOKEN_NOCO
-      - fromService:
+      - key: NOCO_TABLE_ID
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: NOCO_TABLE_ID
-      - fromService:
+      - key: INSTANCE_ID
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: INSTANCE_ID
-      - fromService:
+      - key: TOKEN_ZAPSTER
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: TOKEN_ZAPSTER
-      - fromService:
+      - key: ZAPSTER_SEND_URL
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: ZAPSTER_SEND_URL
-      - fromService:
+      - key: ZAPSTER_USER_AGENT
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: ZAPSTER_USER_AGENT
-      - fromService:
+      - key: GEMINI_API_KEY
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: GEMINI_API_KEY
-      - fromService:
+      - key: GEMINI_AGENT_MODEL
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: GEMINI_AGENT_MODEL
-      - fromService:
+      - key: GEMINI_TRANSCRIBE_MODEL
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: GEMINI_TRANSCRIBE_MODEL
-      - fromService:
+      - key: GEMINI_TRANSCRIBE_PROMPT
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: GEMINI_TRANSCRIBE_PROMPT
-      - fromService:
+      - key: ROUTER_USE_AI
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: ROUTER_USE_AI
-      - fromService:
+      - key: GEMINI_ROUTER_MODEL
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: GEMINI_ROUTER_MODEL
-      - fromService:
+      - key: AGENT_ROUTER_SYSTEM_PROMPT
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: AGENT_ROUTER_SYSTEM_PROMPT
-      - fromService:
+      - key: CRM_ALLOWED_ROLES
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: CRM_ALLOWED_ROLES
-      - fromService:
+      - key: N8N_MEDICAO_WEBHOOK_URL
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: N8N_MEDICAO_WEBHOOK_URL
-      - fromService:
+      - key: N8N_MEDICAO_TIMEOUT_SECONDS
+        fromService:
           name: agentecrm-webhook
           type: web
           envVarKey: N8N_MEDICAO_TIMEOUT_SECONDS
