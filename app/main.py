@@ -1,7 +1,6 @@
 import json
 import logging
 import os
-import shlex
 import time
 import uuid
 import base64
@@ -79,91 +78,11 @@ def _redis_key(suffix: str) -> str:
     return f"{prefix}:{suffix}"
 
 
-def _parse_redis_cli_to_url(cli_command: str) -> str:
-    parts = shlex.split(cli_command)
-    if not parts:
-        return ""
-    if parts[0] != "redis-cli":
-        return ""
-
-    host = ""
-    port = "6379"
-    username = ""
-    password = ""
-    use_tls = False
-
-    idx = 1
-    while idx < len(parts):
-        token = parts[idx]
-        next_value = parts[idx + 1] if idx + 1 < len(parts) else ""
-        if token in {"-h", "--host"} and next_value:
-            host = next_value
-            idx += 2
-            continue
-        if token in {"-p", "--port"} and next_value:
-            port = next_value
-            idx += 2
-            continue
-        if token in {"--user", "-u"} and next_value and not next_value.startswith("redis://"):
-            username = next_value
-            idx += 2
-            continue
-        if token in {"--pass", "-a"} and next_value:
-            password = next_value
-            idx += 2
-            continue
-        if token in {"--tls", "--sni"}:
-            use_tls = True
-        idx += 1
-
-    if not host:
-        return ""
-
-    scheme = "rediss" if use_tls else "redis"
-    auth = ""
-    if username and password:
-        auth = f"{parse.quote(username)}:{parse.quote(password)}@"
-    elif password:
-        auth = f":{parse.quote(password)}@"
-    elif username:
-        auth = f"{parse.quote(username)}@"
-
-    return f"{scheme}://{auth}{host}:{port}/0"
-
-
 def _resolve_redis_url() -> str:
     redis_url = (os.getenv("REDIS_URL") or "").strip()
     if redis_url.startswith(("redis://", "rediss://")):
         return redis_url
-
-    cli_value = (os.getenv("CLI") or "").strip()
-    if cli_value.startswith(("redis://", "rediss://")):
-        return cli_value
-    if cli_value.startswith("redis-cli"):
-        parsed_url = _parse_redis_cli_to_url(cli_value)
-        if parsed_url:
-            return parsed_url
-
-    host = (os.getenv("REDIS_HOST") or "").strip()
-    port = (os.getenv("REDIS_PORT") or "6379").strip()
-    db = (os.getenv("REDIS_DB") or "0").strip()
-    username = (os.getenv("USER_REDIS") or os.getenv("REDIS_USERNAME") or "").strip()
-    password = (os.getenv("REDIS_PASSWORD") or os.getenv("PASSWORD_REDIS") or "").strip()
-    use_ssl = _to_bool(os.getenv("REDIS_SSL"))
-
-    if not host:
-        return ""
-
-    scheme = "rediss" if use_ssl else "redis"
-    auth = ""
-    if username and password:
-        auth = f"{parse.quote(username)}:{parse.quote(password)}@"
-    elif password:
-        auth = f":{parse.quote(password)}@"
-    elif username:
-        auth = f"{parse.quote(username)}@"
-
-    return f"{scheme}://{auth}{host}:{port}/{db}"
+    return ""
 
 
 def _with_rediss_scheme(url: str) -> str:
@@ -181,38 +100,9 @@ def _get_redis_client() -> Redis | None:
     connect_timeout = max(_to_int(os.getenv("REDIS_CONNECT_TIMEOUT_SECONDS"), default=3), 1)
     read_timeout = max(_to_int(os.getenv("REDIS_READ_TIMEOUT_SECONDS"), default=3), 1)
 
-    host = (os.getenv("REDIS_HOST") or "").strip()
-    port = _to_int(os.getenv("REDIS_PORT"), default=6379)
-    db = _to_int(os.getenv("REDIS_DB"), default=0)
-    username = (os.getenv("USER_REDIS") or os.getenv("REDIS_USERNAME") or "").strip()
-    password = (os.getenv("REDIS_PASSWORD") or os.getenv("PASSWORD_REDIS") or "").strip()
-    use_ssl = _to_bool(os.getenv("REDIS_SSL"))
-
-    if host:
-        try:
-            candidate_client = Redis(
-                host=host,
-                port=port,
-                db=db,
-                username=username or None,
-                password=password or None,
-                ssl=use_ssl,
-                decode_responses=True,
-                socket_connect_timeout=connect_timeout,
-                socket_timeout=read_timeout,
-                retry_on_timeout=True,
-            )
-            candidate_client.ping()
-            redis_client = candidate_client
-            redis_url_in_use = f"host:{host}:{port}"
-            logger.info("Conexao Redis estabelecida com sucesso.")
-            return redis_client
-        except Exception:
-            logger.warning("Falha ao conectar no Redis com REDIS_HOST/PORT.")
-
     redis_url = _resolve_redis_url()
     if not redis_url:
-        logger.error("Redis nao configurado. Defina REDIS_URL, CLI ou REDIS_HOST/PORT.")
+        logger.error("Redis nao configurado. Defina REDIS_URL (ex: redis://host:port/db ou rediss://user:pass@host:port/db).")
         return None
 
     urls_to_try = [redis_url]
